@@ -1,0 +1,18 @@
+server:
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: ${CONFIG_PORT:28888}
+  ssl:
+    enabled: true
+    key-store: file:${TLS_KEYSTORE}
+    key-store-password: ${TLS_PASSWORD}
+    key-store-type: PKCS12
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:${CONFIG_REPO:./config-repo}/

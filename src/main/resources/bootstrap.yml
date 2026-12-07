@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: people-service
+  cloud:
+    config:
+      uri: ${CONFIG_URL:https://localhost:28888}
+      fail-fast: true

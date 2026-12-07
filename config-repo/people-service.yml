@@ -1,0 +1,20 @@
+server:
+  port: ${PEOPLE_PORT:28101}
+  servlet:
+    context-path: /person-service
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+eureka:
+  instance:
+    home-page-url: https://${SERVICE_HOST:localhost}:${server.port}/person-service/api/v1/people
+    status-page-url: https://${SERVICE_HOST:localhost}:${server.port}/person-service/api/v1/hello
+    health-check-url: https://${SERVICE_HOST:localhost}:${server.port}/person-service/api/v1/hello

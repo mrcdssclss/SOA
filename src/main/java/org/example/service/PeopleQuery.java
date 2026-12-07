@@ -1,6 +1,6 @@
 package org.example.service;
 
-import jakarta.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.MultivaluedMap;
 import lombok.Getter;
 import org.example.model.Country;
 import org.example.model.EyeColor;
@@ -91,48 +91,49 @@ public class PeopleQuery {
 
     private static Object filter(String field, String value) {
         try {
-            return switch (field) {
-                case "id", "height" -> {
+            switch (field) {
+                case "id":
+                case "height": {
                     int number = integer(value, field);
                     if (number < 0) {
                         throw new IllegalArgumentException(field + " должен быть >= 0");
                     }
-                    yield number;
+                    return number;
                 }
-                case "coordinates.x" -> {
+                case "coordinates.x": {
                     long number = Long.parseLong(value);
                     if (number > 557) {
                         throw new IllegalArgumentException("coordinates.x должен быть <= 557");
                     }
-                    yield number;
+                    return number;
                 }
-                case "coordinates.y" -> {
+                case "coordinates.y": {
                     double number = Double.parseDouble(value);
                     if (!Double.isFinite(number)) {
                         throw new IllegalArgumentException("coordinates.y должен быть конечным числом");
                     }
-                    yield number;
+                    return number;
                 }
-                case "location.x" -> Long.parseLong(value);
-                case "location.y" -> {
+                case "location.x": return Long.parseLong(value);
+                case "location.y": {
                     float number = Float.parseFloat(value);
                     if (!Float.isFinite(number)) {
                         throw new IllegalArgumentException("location.y должен быть конечным числом Float");
                     }
-                    yield number;
+                    return number;
                 }
-                case "location.z" -> integer(value, field);
-                case "creationDate" -> {
+                case "location.z": return integer(value, field);
+                case "creationDate": {
                     if (!value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
                         throw new IllegalArgumentException("creationDate должен иметь формат YYYY-MM-DD");
                     }
-                    yield LocalDate.parse(value);
+                    return LocalDate.parse(value);
                 }
-                case "eyeColor" -> enumValue(EyeColor.class, value, field);
-                case "hairColor" -> enumValue(HairColor.class, value, field);
-                case "nationality" -> "null".equals(value) ? null : enumValue(Country.class, value, field);
-                default -> throw new IllegalArgumentException("Недопустимое поле фильтра: " + field);
-            };
+                case "eyeColor": return enumValue(EyeColor.class, value, field);
+                case "hairColor": return enumValue(HairColor.class, value, field);
+                case "nationality": return "null".equals(value) ? null : enumValue(Country.class, value, field);
+                default: throw new IllegalArgumentException("Недопустимое поле фильтра: " + field);
+            }
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Некорректное число для " + field + ": " + value);
         } catch (DateTimeParseException e) {

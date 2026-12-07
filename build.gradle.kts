@@ -1,45 +1,34 @@
 plugins {
-    id("java")
-    id("war")
+    java
+    id("org.springframework.boot") version "2.3.12.RELEASE"
+    id("io.spring.dependency-management") version "1.0.11.RELEASE"
 }
 
-group = "org.example"
-version = "1.0-SNAPSHOT"
-
-repositories {
-    mavenCentral()
+allprojects {
+    group = "org.example"
+    version = "3.0-SNAPSHOT"
+    repositories { mavenCentral() }
+    apply(plugin = "java")
+    apply(plugin = "org.springframework.boot")
+    apply(plugin = "io.spring.dependency-management")
+    configure<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension> {
+        imports { mavenBom("org.springframework.cloud:spring-cloud-dependencies:Hoxton.SR12") }
+    }
+    tasks.withType<JavaCompile> { options.release.set(11) }
+    tasks.withType<Test> { useJUnitPlatform() }
+    tasks.withType<org.springframework.boot.gradle.tasks.bundling.BootJar> {
+        archiveFileName.set("${project.name}.jar")
+    }
 }
 
 dependencies {
-    implementation("org.projectlombok:lombok:1.18.42")
-    providedCompile("jakarta.platform:jakarta.jakartaee-api:10.0.0")
-
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    compileOnly("org.projectlombok:lombok:1.18.48")
-    annotationProcessor("org.projectlombok:lombok:1.18.48")
-}
-
-tasks.withType<JavaCompile> {
-    options.release.set(21)
-}
-
-tasks.war {
-    archiveFileName.set("person-service.war")
-    val helios = providers.gradleProperty("deploymentProfile").orNull == "helios"
-    from("client") {
-        if (helios) exclude("config.js")
-    }
-    if (helios) {
-        destinationDirectory.set(layout.buildDirectory.dir("helios"))
-        from("deployment/helios/client")
-        filesMatching("WEB-INF/classes/META-INF/persistence.xml") {
-            filter { line -> line.replace("name=\"hibernate.hbm2ddl.auto\" value=\"update\"", "name=\"hibernate.hbm2ddl.auto\" value=\"none\"") }
-        }
-    }
-}
-
-tasks.test {
-    useJUnitPlatform()
+    implementation("org.springframework.boot:spring-boot-starter-jersey")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.cloud:spring-cloud-starter-config")
+    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+    runtimeOnly("org.postgresql:postgresql")
+    compileOnly("org.projectlombok:lombok:1.18.42")
+    annotationProcessor("org.projectlombok:lombok:1.18.42")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
 }

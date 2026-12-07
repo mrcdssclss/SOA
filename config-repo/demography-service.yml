@@ -1,0 +1,7 @@
+server:
+  port: ${DEMOGRAPHY_PORT:28201}
+  servlet:
+    context-path: /demography-service
+people:
+  service:
+    url: ${GATEWAY_URL:https://localhost:28443}/person-service/api/v1/people

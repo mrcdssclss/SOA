@@ -1,21 +1,21 @@
 package org.example.demography.service;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.ws.rs.BadRequestException;
-import jakarta.ws.rs.ServiceUnavailableException;
-import jakarta.ws.rs.ProcessingException;
-import jakarta.ws.rs.core.Response;
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+import javax.ws.rs.BadRequestException;
+import javax.ws.rs.ServiceUnavailableException;
+import javax.ws.rs.ProcessingException;
+import javax.ws.rs.core.Response;
 import org.example.demography.client.PeopleClient;
 
 import java.util.Set;
 
-@ApplicationScoped
+@Component
 public class DemographyService {
     private static final Set<String> HAIR_COLORS = Set.of("RED", "BLACK", "ORANGE", "WHITE", "BROWN");
     private static final Set<String> EYE_COLORS = Set.of("GREEN", "BLACK", "BLUE", "YELLOW", "ORANGE");
 
-    @Inject
+    @Autowired
     private PeopleClient peopleClient;
 
     public double hairColorPercentage(String color) {

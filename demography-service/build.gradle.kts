@@ -1,26 +1,12 @@
-plugins {
-    id("java")
-    id("war")
-}
-
-group = "org.example"
-version = "1.0-SNAPSHOT"
-
-repositories {
-    mavenCentral()
-}
+plugins { java }
 
 dependencies {
-    providedCompile("jakarta.platform:jakarta.jakartaee-api:10.0.0")
+    implementation("org.springframework.boot:spring-boot-starter-jersey")
+    implementation("org.springframework.cloud:spring-cloud-starter-config")
+    implementation("org.glassfish.jersey.media:jersey-media-json-processing")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
 
-tasks.withType<JavaCompile> {
-    options.release.set(21)
-}
-
-tasks.war {
-    archiveFileName.set("demography-service.war")
-    if (providers.gradleProperty("deploymentProfile").orNull == "helios") {
-        destinationDirectory.set(layout.buildDirectory.dir("helios"))
-    }
+tasks.processResources {
+    exclude("**/*.p12", "**/*.jks", "**/*.pem", "**/*.key")
 }

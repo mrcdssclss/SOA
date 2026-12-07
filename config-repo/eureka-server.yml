@@ -1,0 +1,8 @@
+server:
+  port: ${EUREKA_PORT:28761}
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    response-cache-update-interval-ms: 5000

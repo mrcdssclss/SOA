@@ -1,0 +1,35 @@
+server:
+  port: ${GATEWAY_PORT:28443}
+eureka:
+  client:
+    register-with-eureka: false
+zuul:
+  ignored-services: '*'
+  add-proxy-headers: true
+  routes:
+    people:
+      path: /person-service/**
+      service-id: people-service
+      strip-prefix: false
+    demography:
+      path: /demography-service/**
+      url: ${HAPROXY_URL:https://localhost:28300}
+      strip-prefix: false
+  host:
+    connect-timeout-millis: 3000
+    socket-timeout-millis: 60000
+ribbon:
+  IsSecure: true
+  ConnectTimeout: 3000
+  ReadTimeout: 15000
+  ServerListRefreshInterval: 5000
+people-service:
+  ribbon:
+    NFLoadBalancerRuleClassName: com.netflix.loadbalancer.RoundRobinRule
+hystrix:
+  command:
+    default:
+      execution:
+        isolation:
+          thread:
+            timeoutInMilliseconds: 60000

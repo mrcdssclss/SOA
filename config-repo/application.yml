@@ -1,0 +1,29 @@
+server:
+  address: ${BIND_ADDRESS:127.0.0.1}
+  ssl:
+    enabled: true
+    key-store: file:${TLS_KEYSTORE}
+    key-store-password: ${TLS_PASSWORD}
+    key-store-type: PKCS12
+  forward-headers-strategy: native
+spring:
+  cloud:
+    config:
+      allow-override: true
+      override-system-properties: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:https://localhost:28761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: ${SERVICE_HOST:localhost}
+    instance-id: ${spring.application.name}:${server.port}
+    non-secure-port-enabled: false
+    secure-port-enabled: true
+    secure-port: ${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15

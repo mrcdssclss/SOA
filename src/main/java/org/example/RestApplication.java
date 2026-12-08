@@ -1,8 +1,15 @@
 package org.example;
 
-import jakarta.ws.rs.ApplicationPath;
-import jakarta.ws.rs.core.Application;
+import javax.ws.rs.ApplicationPath;
+import org.glassfish.jersey.server.ResourceConfig;
+import org.springframework.stereotype.Component;
 
+@Component
 @ApplicationPath("/api/v1")
-public class RestApplication extends Application {
+public class RestApplication extends ResourceConfig {
+    public RestApplication() {
+        register(InstanceFilter.class);
+        register(org.example.resource.PersonResource.class);
+        register(org.example.resource.HelloResource.class);
+    }
 }

@@ -1,30 +1,26 @@
 package org.example.demography.client;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.json.JsonArray;
-import jakarta.json.JsonObject;
-import jakarta.ws.rs.ProcessingException;
-import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.client.Client;
-import jakarta.ws.rs.client.ClientBuilder;
-import jakarta.ws.rs.core.Response;
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
+import javax.json.JsonArray;
+import javax.json.JsonObject;
+import javax.ws.rs.ProcessingException;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.core.Response;
 
 import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManagerFactory;
-import java.io.IOException;
-import java.io.InputStream;
 import java.security.GeneralSecurityException;
-import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-@ApplicationScoped
+@Component
 public class PeopleClient {
-    private static final String PEOPLE_URL = System.getProperty(
-            "people.service.url",
-            "https://localhost:8443/person-service/api/v1/people"
-    );
+    @Value("${people.service.url}")
+    private String peopleUrl;
+
     private static final int PAGE_SIZE = 20;
 
     public double hairColorPercentage(String color) {
@@ -56,10 +52,10 @@ public class PeopleClient {
                 .readTimeout(10, TimeUnit.SECONDS)
                 .sslContext(buildSslContext())
                 .build();
-        try (client) {
+        try {
             int page = 0;
             while (true) {
-                try (Response response = client.target(PEOPLE_URL)
+                try (Response response = client.target(peopleUrl)
                         .queryParam("page", page)
                         .queryParam("pageSize", PAGE_SIZE)
                         .request()
@@ -77,22 +73,15 @@ public class PeopleClient {
                     page++;
                 }
             }
+        } finally {
+            client.close();
         }
     }
 
     private SSLContext buildSslContext() {
-        try (InputStream input = getClass().getClassLoader().getResourceAsStream("people-service-truststore.p12")) {
-            if (input == null) {
-                throw new ProcessingException("People service truststore is missing");
-            }
-            KeyStore trustStore = KeyStore.getInstance("PKCS12");
-            trustStore.load(input, "changeit".toCharArray());
-            TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-            trustManagerFactory.init(trustStore);
-            SSLContext sslContext = SSLContext.getInstance("TLS");
-            sslContext.init(null, trustManagerFactory.getTrustManagers(), null);
-            return sslContext;
-        } catch (IOException | GeneralSecurityException e) {
+        try {
+            return SSLContext.getDefault();
+        } catch (GeneralSecurityException e) {
             throw new ProcessingException("Could not load people service truststore", e);
         }
     }

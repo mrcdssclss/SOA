@@ -1,28 +1,28 @@
 package org.example.service;
 
-import jakarta.enterprise.context.RequestScoped;
-import jakarta.inject.Inject;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validator;
-import jakarta.transaction.Transactional;
-import jakarta.ws.rs.BadRequestException;
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+import javax.validation.ConstraintViolation;
+import javax.validation.Validator;
+import javax.transaction.Transactional;
+import javax.ws.rs.BadRequestException;
 import org.example.model.Person;
 import org.example.model.EyeColor;
 import org.example.repository.PersonRepository;
-import jakarta.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.MultivaluedMap;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@RequestScoped
+@Component
 public class PersonService {
 
-    @Inject
+    @Autowired
     private PersonRepository personRepository;
 
-    @Inject
+    @Autowired
     private Validator validator;
 
     @Transactional

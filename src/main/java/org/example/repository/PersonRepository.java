@@ -1,14 +1,14 @@
 package org.example.repository;
 
-import jakarta.enterprise.context.RequestScoped;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Order;
-import jakarta.persistence.criteria.Path;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
+import org.springframework.stereotype.Component;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.Order;
+import javax.persistence.criteria.Path;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
 import org.example.model.EyeColor;
 import org.example.model.Person;
 import org.example.service.PeopleQuery;
@@ -17,10 +17,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-@RequestScoped
+@Component
 public class PersonRepository {
 
-    @PersistenceContext(unitName = "PeoplePU")
+    @PersistenceContext
     private EntityManager entityManager;
 
     public void save(Person person) {
@@ -36,23 +36,23 @@ public class PersonRepository {
     }
 
     public Person findWithMinEyeColor() {
-        return entityManager.createQuery(
+        List<Person> people = entityManager.createQuery(
                         "SELECT p FROM Person p ORDER BY p.eyeColor ASC, p.id ASC",
                         Person.class)
                 .setMaxResults(1)
-                .getResultStream()
-                .findFirst()
-                .orElse(null);
+                .getResultList();
+
+        return people.isEmpty() ? null : people.get(0);
     }
 
     public Person findWithMaxId() {
-        return entityManager.createQuery(
+        List<Person> people = entityManager.createQuery(
                         "SELECT p FROM Person p ORDER BY p.id DESC",
                         Person.class)
                 .setMaxResults(1)
-                .getResultStream()
-                .findFirst()
-                .orElse(null);
+                .getResultList();
+
+        return people.isEmpty() ? null : people.get(0);
     }
 
     public long countEyeColorsGreater(EyeColor color) {
